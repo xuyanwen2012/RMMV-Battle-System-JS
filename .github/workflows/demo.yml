@@ -1,0 +1,43 @@
+name: Demo
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: python3 tools/build_demo.py build/demo
+      - run: npm install --no-save --prefix "$RUNNER_TEMP/node" playwright@1.63.0
+      - run: npx --prefix "$RUNNER_TEMP/node" playwright install --with-deps chromium
+      - run: node tests/battle.test.js build/demo
+        env:
+          NODE_PATH: ${{ runner.temp }}/node/node_modules
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: build/demo
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

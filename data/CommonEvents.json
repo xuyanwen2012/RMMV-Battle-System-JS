@@ -1,4 +1,4 @@
 [
 null,
-{"id":1,"list":[{"code":355,"indent":0,"parameters":["Notification.post(\"傻逼\");"]},{"code":0,"indent":0,"parameters":[]}],"name":"","switchId":1,"trigger":0}
+{"id":1,"list":[{"code":101,"indent":0,"parameters":["",0,0,2]},{"code":401,"indent":0,"parameters":["再打一场？ Fight again?"]},{"code":102,"indent":0,"parameters":[["再来 Again","四处看看 Look around"],1,0,2,0]},{"code":402,"indent":0,"parameters":[0,"再来 Again"]},{"code":355,"indent":1,"parameters":["$gamePlayer.requestMapReload();"]},{"code":201,"indent":1,"parameters":[0,5,45,56,8,0]},{"code":0,"indent":1,"parameters":[]},{"code":402,"indent":0,"parameters":[1,"四处看看 Look around"]},{"code":0,"indent":1,"parameters":[]},{"code":404,"indent":0,"parameters":[]},{"code":0,"indent":0,"parameters":[]}],"name":"After the battle","switchId":1,"trigger":0}
 ]

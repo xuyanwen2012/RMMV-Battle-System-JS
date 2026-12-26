@@ -3,7 +3,7 @@
 // MBBS_MV.js
 //=============================================================================
 /*:
- * @plugindesc v1.0 Basic EFS Core Engine
+ * @plugindesc v1.2 Real-time army battles on the map. 群战系统核心
  * @author Chivalry Studio Plugins / Ivan
  * @param ---Game---
  * @default 
@@ -35,7 +35,65 @@
  * @desc don't set this more than 18 unless you modified the Game_CommandUnits Formations.
  * Default: 18
  * @default 18
-
+ * @param ---Battle End---
+ * @default
+ * @param Battle End Delay
+ * @desc Seconds the result stays on screen before the battle ends by itself. 0 waits for the OK or cancel key.
+ * Default: 5
+ * @default 5
+ * @param Defeat Is Game Over
+ * @desc Go to the game over screen when the player's army is wiped out. true / false
+ * Default: false
+ * @default false
+ * @param Result Variable
+ * @desc ID of the game variable that gets the result: 0 victory, 1 aborted, 2 defeat. 0 turns it off.
+ * Default: 0
+ * @default 0
+ * @param Victory Common Event
+ * @desc ID of the common event to run after a victory. 0 turns it off.
+ * Default: 0
+ * @default 0
+ * @param Defeat Common Event
+ * @desc ID of the common event to run after a defeat. 0 turns it off.
+ * Default: 0
+ * @default 0
+ * @param ---Other---
+ * @default
+ * @param Language
+ * @desc Language of the battle messages: auto, en or zh. auto follows the player's system.
+ * Default: auto
+ * @default auto
+ * @param Debug Keys
+ * @desc PageUp (Q) adds a soldier to the player's army during a battle. true / false
+ * Default: false
+ * @default false
+ *
+ * @help
+ * ----------------------------------------------------------------------------
+ * Plugin commands (team 0 is the player's army)
+ * ----------------------------------------------------------------------------
+ * StartInstantEFSBattle
+ *     Start a battle on this map with the events marked as soldiers.
+ * EndEFSBattle
+ *     Stop the battle. The result is "aborted".
+ * AddEFSSoldier team unit soldier [count]
+ *     Add soldiers next to the captain of a command unit that is still alive.
+ *     Example: AddEFSSoldier 0 1 12 3
+ * SetEFSFormation team unit formation
+ *     0 rectangle, 1 loose, 2 triangle, 3 pike.
+ *     Example: SetEFSFormation 0 1 2
+ *
+ * To place a soldier, start the event's page with one comment of four lines:
+ *     EFS_Battler
+ *     #TeamID: 1
+ *     #CommandUnitID: 1
+ *     #SoldierTypeID: 3
+ * Soldier types are in data/EFS_Soldier.json. Command units are numbered from
+ * 1 up to the parameter "Maxium Command Unites".
+ *
+ * The full guide is in docs/ of the repository (English and Chinese).
+ * ----------------------------------------------------------------------------
+ * 插件指令（0 队是玩家一方）：见上。完整中文说明在仓库的 docs/GUIDE.zh.md。
 */
 var Imported = Imported || {};
 Imported.MBBS_MV = true;
@@ -46,10 +104,10 @@ MBBS_MV.Core = MBBS_MV.Core || {};
 //=============================================================================
 MBBS_MV.Parameters = PluginManager.parameters('MBBS_MV');
 MBBS_MV.Param = MBBS_MV.Param || {};
-MBBS_MV.Param.maxiumArmies = Number(MBBS_MV.Parameters['Maxium Armies:']);
+MBBS_MV.Param.maxiumArmies = Number(MBBS_MV.Parameters['Maxium Armies']);
 MBBS_MV.Param.maxiumCommandUnites = Number(MBBS_MV.Parameters['Maxium Command Unites']);
 MBBS_MV.Param.spawnAreaRegionID = Number(MBBS_MV.Parameters['Spawn Area RegionIDs']);
-MBBS_MV.Param.maxiumUnitsPerBattle = Number(MBBS_MV.Parameters['Maxium Units allowed']);
+MBBS_MV.Param.maxiumUnitsPerBattle = Number(MBBS_MV.Parameters['Maxium Units allowed in EFS battle.']);
 //MBBS_MV.Param.patternStyle = String(MBBS_MV.Parameters['Character Pattern Style']);
 MBBS_MV.Param.maxiumInfantry = Number(MBBS_MV.Parameters['Maxium Battler in Infantry Command Units']);
 MBBS_MV.Param.maxiumCalvary = Number(MBBS_MV.Parameters['Maxium Battler in Calvary Command Units']);
@@ -59,6 +117,60 @@ MBBS_MV.Param.maxiumInfantry,
 MBBS_MV.Param.maxiumCalvary,
 MBBS_MV.Param.maxiumMissle,
 ];
+MBBS_MV.Param.battleEndDelay = Number(MBBS_MV.Parameters['Battle End Delay'] || 5);
+MBBS_MV.Param.defeatIsGameOver = MBBS_MV.Parameters['Defeat Is Game Over'] === 'true';
+MBBS_MV.Param.resultVariable = Number(MBBS_MV.Parameters['Result Variable'] || 0);
+MBBS_MV.Param.victoryCommonEvent = Number(MBBS_MV.Parameters['Victory Common Event'] || 0);
+MBBS_MV.Param.defeatCommonEvent = Number(MBBS_MV.Parameters['Defeat Common Event'] || 0);
+MBBS_MV.Param.language = String(MBBS_MV.Parameters['Language'] || 'auto');
+MBBS_MV.Param.debugKeys = MBBS_MV.Parameters['Debug Keys'] === 'true';
+//=============================================================================
+// Text
+// %1 is the soldier who died, %2 the one who struck.
+//=============================================================================
+MBBS_MV.Text = {
+    en: {
+        victory:        'Victory',
+        defeat:         'Defeat',
+        aborted:        'The battle is over',
+        killed:         '%1 was killed',
+        wounded:        '%1 was knocked out',
+        kills:          '%2 killed %1',
+        wounds:         '%2 knocked out %1',
+        killedBy:       '%1 was killed by %2',
+        woundedBy:      '%1 was knocked out by %2',
+        killsAlly:      '%2 killed %1 by mistake',
+        woundsAlly:     '%2 knocked out %1 by mistake'
+    },
+    zh: {
+        victory:        '胜利',
+        defeat:         '战败',
+        aborted:        '战斗结束',
+        killed:         '%1被杀了',
+        wounded:        '%1被击昏了',
+        kills:          '%2杀死了%1',
+        wounds:         '%2击昏了%1',
+        killedBy:       '%1被%2杀死了',
+        woundedBy:      '%1被%2击昏了',
+        killsAlly:      '%2误杀了%1',
+        woundsAlly:     '%2误击昏了%1'
+    }
+};
+MBBS_MV.language = function() {
+    if (MBBS_MV.Text[MBBS_MV.Param.language]) {
+        return MBBS_MV.Param.language;
+    }
+    // ?lang=en or ?lang=zh in the address of a game that runs in a browser
+    var match = /[?&]lang=(\w+)/.exec(window.location.search);
+    if (match && MBBS_MV.Text[match[1]]) {
+        return match[1];
+    }
+    return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+};
+MBBS_MV.text = function(key) {
+    var text = MBBS_MV.Text[MBBS_MV.language()][key];
+    return text.format.apply(text, Array.prototype.slice.call(arguments, 1));
+};
 //=============================================================================
 // Plugin commands -- Game_Interpreter
 //=============================================================================
@@ -71,6 +183,24 @@ Game_Interpreter.prototype.pluginCommand = function(command, args) {
     }
     if (command === 'StartInstantEFSBttale') {
         $gamePlayer.startEFSBattle(true); 
+    }
+    // the two names above are misspelled, but existing games use them
+    if (command === 'StartEFSBattle') {
+        $gamePlayer.startEFSBattle(false);
+    }
+    if (command === 'StartInstantEFSBattle') {
+        $gamePlayer.startEFSBattle(true);
+    }
+    if (command === 'EndEFSBattle' && EFSBattleManager.isInMain()) {
+        EFSBattleManager.abort();
+    }
+    if (command === 'AddEFSSoldier' && EFSBattleManager.isInMain()) {
+        for (var i = 0; i < Number(args[3] || 1); i++) {
+            EFSBattleManager.spawnNewBattler(Number(args[0]), Number(args[1]), Number(args[2]));
+        }
+    }
+    if (command === 'SetEFSFormation' && EFSBattleManager.isInMain()) {
+        EFSBattleManager.setFormation(Number(args[0]), Number(args[1]), Number(args[2]));
     }
 };
 //=============================================================================
@@ -113,12 +243,6 @@ DataManager.createGameObjects = function() {
     $gameEFSPlayer = null;
 };
 
-//=============================================================================
-// Game_Map
-//=============================================================================
-  ImageManager.loadTileset = function(filename, hue) {
-    return this.loadBitmap('img/tilesets32/', filename, hue, false);
-  };
 //=============================================================================
 // Input
 //=============================================================================
@@ -192,6 +316,9 @@ RPG_EFS_Battler.prototype.initMembers = function(soldierId, cuId) {
 
     //modole data
     this._name                    = $dataSoldier[soldierId].name; 
+    if (MBBS_MV.language() === 'en' && $dataSoldier[soldierId].nameEn) {
+        this._name                = $dataSoldier[soldierId].nameEn;
+    }
     this._characterName           = $dataSoldier[soldierId].characterName;
     this._baseCharacterName       = this._characterName;   
     //[击中SE,格挡SE,远程击中SE,远程发射SE,弹药经过SE,弹药落地SE]
@@ -1090,7 +1217,14 @@ Game_EFS_Hero.prototype.update = function() {
     this.moveByInput();
     this.updateScroll(lastScrolledX, lastScrolledY);
     this.actionByInput();
-
+    if (EFSBattleManager.isInstantBattle()) {
+        // the hidden map player follows, so that the game goes on from here after the battle
+        $gamePlayer._x = this._x;
+        $gamePlayer._y = this._y;
+        $gamePlayer._realX = this._realX;
+        $gamePlayer._realY = this._realY;
+        $gamePlayer._direction = this._direction;
+    }
 
 };
 Game_EFS_Hero.prototype.centerX = function() {
@@ -1185,7 +1319,7 @@ Game_EFS_Hero.prototype.actionByInput = function() {
             
         }
     }
-    if (Input.isTriggered("pageup")) {
+    if (MBBS_MV.Param.debugKeys && Input.isTriggered("pageup")) {
         EFSBattleManager.spawnNewBattler(0,1,1);
 
     }
@@ -1557,6 +1691,7 @@ Game_EFS_CommandUnits.prototype.directionToward = function(gameCu) {
     } else if (sy !== 0) {
         return sy > 0 ? 8 : 2;
     }
+    return this._captain.direction();
 };
 Game_EFS_CommandUnits.prototype.availableTargets = function() {
     return this._availableTargets;
@@ -1620,6 +1755,7 @@ Game_EFS_CommandUnits.prototype.insertBattler = function(soldierId) {
         var y = this._captain.y;
     }else{
         console.log("no captain that can be spawn");
+        return;
     };
     var gb;
     if (rpg_battler.isPlayer()) {
@@ -1694,6 +1830,7 @@ Game_EFS_CommandUnits.prototype.attachBattlersTarget = function(target) {
     this._fighters.forEach(function(f) {
         f.attachAvailableTargets([target]);
     });
+    this._availableBattlerTargets = this._availableBattlerTargets.concat([target]);
 };
 
 Game_EFS_CommandUnits.prototype.createFighterSprit = function(game_battler) {
@@ -1755,7 +1892,7 @@ RPG_EFS_CommandUnits.prototype.attachFighters = function(arg) {
     this._fighters = this._fighters.concat(arg);
 };
 RPG_EFS_CommandUnits.prototype.addFigher = function(fighterId) {
-    var max = EFSBattleManager.maxiumBattlerOfType[this.type]; 
+    var max = MBBS_MV.Param.maxiumBattlerOfType[this._type]; 
     if(this._fighters.length >= max){
         console.log("CommandUnit has reach Maxium capacity");
         return;
@@ -1763,24 +1900,10 @@ RPG_EFS_CommandUnits.prototype.addFigher = function(fighterId) {
     this._fighters.push(this.createFighters(fighterId));
 };
 RPG_EFS_CommandUnits.prototype.canAddFighter = function(fighterId) {
-    switch(this._type){
-        case 0:  
-            if ($dataSoldier[fighterId].isCalvary || $dataSoldier[fighterId].isArcher){
-            console.log("Error type of battler");
-            return false;
-            }
-        case 1:  
-            if (!$dataSoldier[fighterId].isArcher){
-            console.log("Error type of battler");    
-            return false;
-            }
-        case 2:  
-            if (!$dataSoldier[fighterId].isCalvary){
-            console.log("Error type of battler");    
-            return false;
-            }
-    };
-    return true;
+    var data = $dataSoldier[fighterId];
+    // 0 infantry, 1 cavalry, 2 missile
+    var type = data.isCalvary ? 1 : data.isArcher ? 2 : 0;
+    return type === this._type;
 };
 
 RPG_EFS_CommandUnits.prototype.loadPresetArmy = function(armyId) {
@@ -1953,7 +2076,10 @@ EFSBattleManager.initMembers = function() {
     //inputs
     this._isShowingHPMPBar = false;
 
-
+    //battle end
+    this._result = null;
+    this._resultCount = 0;
+    this._resultSprite = null;
 };
 //inputs
 EFSBattleManager.isShowingHPMPBar = function() {
@@ -2037,7 +2163,12 @@ EFSBattleManager.spawnScannedTeams = function() {
     var index = 0;
     this._scannedBattlers.forEach(function(army) {
         for (var i = 0; i < army.length; i++) {
-            self._rpgArmies[index][army[i].cuId-1].attachFighters([army[i]]);
+            var cu = self._rpgArmies[index][army[i].cuId-1];
+            if (!cu) {
+                console.warn("EFS_Battler: there is no command unit " + army[i].cuId);
+                continue;
+            }
+            cu.attachFighters([army[i]]);
         };
         index++;
     });
@@ -2062,7 +2193,19 @@ EFSBattleManager.spawnNewCommanUnit = function(team, rpg_commandunit) {
 
 
 };
+EFSBattleManager.setFormation = function(team, cuId, formationId) {
+    (this._armies[team] || []).forEach(function(cu) {
+        if (cu.id === cuId) {
+            cu.setFormation(formationId);
+            cu.assignSlotFormation();
+        }
+    });
+};
 EFSBattleManager.spawnNewBattler = function(team, cuId, soldierId) {
+    if (!this._armies[team] || !$dataSoldier[soldierId]) {
+        console.warn("AddEFSSoldier: there is no team " + team + " or soldier " + soldierId);
+        return;
+    }
     for (var i = 0; i < this._armies[team].length; i++) {
         var army = this._armies[team];
         if (army[i].id === cuId){
@@ -2305,6 +2448,9 @@ EFSBattleManager.processDefeat = function() {
 EFSBattleManager.endBattle = function(result) {
     //$gameSystem.onBattleEnd();
     this._phase = 'battleEnd';
+    this._result = result;
+    this._resultCount = 0;
+    this.showResult(MBBS_MV.text(['victory', 'aborted', 'defeat'][result]));
     if (result === 0) {
         $gameSystem.onBattleWin();
     } else if (this._escaped) {
@@ -2316,80 +2462,81 @@ EFSBattleManager.endBattle = function(result) {
         });
     })
 };
+EFSBattleManager.RESULT_VICTORY = 0;
+EFSBattleManager.RESULT_ABORTED = 1;
+EFSBattleManager.RESULT_DEFEAT = 2;
+EFSBattleManager.showResult = function(text) {
+    var bitmap = new Bitmap(Graphics.boxWidth, 96);
+    bitmap.fillRect(0, 0, bitmap.width, bitmap.height, 'rgba(0, 0, 0, 0.6)');
+    bitmap.fontSize = 56;
+    bitmap.drawText(text, 0, 0, bitmap.width, bitmap.height, 'center');
+    this._resultSprite = new Sprite(bitmap);
+    this._resultSprite.y = Math.floor(Graphics.boxHeight / 4);
+    SceneManager._scene.addChild(this._resultSprite);
+};
+EFSBattleManager.isResultClosed = function() {
+    this._resultCount++;
+    // the first second ignores the keys, because OK is also the attack key
+    if (this._resultCount > this.FRAME_PER_SECOND &&
+        (Input.isTriggered('ok') || Input.isTriggered('escape') || TouchInput.isTriggered())) {
+        return true;
+    }
+    var delay = MBBS_MV.Param.battleEndDelay;
+    return delay > 0 && this._resultCount >= delay * this.FRAME_PER_SECOND;
+};
 EFSBattleManager.updateBattleEnd = function() {
-    //console.log("updating battle end");
     this.updateBattlersAfterBattle();
-    if (!Input.isPressed('escape')) {
-
+    if (SceneManager.isSceneChanging() || !this.isResultClosed()) {
         return;
     }
-
-    if (this.isInstantBattle()) { // 即可战斗中
-            if (this._canLose) {
-               SceneManager.goto(Scene_Map);
-               console.log("down");
-            } else {
-                SceneManager.goto(Scene_Gameover);
-            }
-    }else{
-        if (false) { //$gameParty.AllDead()
-            if (this._canLose) {
-                SceneManager.pop();
-            } else {
-                SceneManager.goto(Scene_Gameover);
-            }
-        } else {
-            SceneManager.pop();
-        }
-
+    var instant = this.isInstantBattle();
+    var defeat = this._result === this.RESULT_DEFEAT;
+    if (MBBS_MV.Param.resultVariable > 0) {
+        $gameVariables.setValue(MBBS_MV.Param.resultVariable, this._result);
     }
 
     this._inEFSBattle = false;
     this._isInstantBattle = false;
     this._phase = null;
     $gameMap.clearBattlerObjects();
+    if (instant) {
+        $gamePlayer.leaveInstantBattle();
+    }
 
+    if (defeat && (MBBS_MV.Param.defeatIsGameOver || !this._canLose)) {
+        SceneManager.goto(Scene_Gameover);
+        return;
+    }
+    if (this._result === this.RESULT_VICTORY && MBBS_MV.Param.victoryCommonEvent > 0) {
+        $gameTemp.reserveCommonEvent(MBBS_MV.Param.victoryCommonEvent);
+    }
+    if (defeat && MBBS_MV.Param.defeatCommonEvent > 0) {
+        $gameTemp.reserveCommonEvent(MBBS_MV.Param.defeatCommonEvent);
+    }
+    if (instant) {
+        SceneManager.goto(Scene_Map);
+    } else {
+        SceneManager.pop();
+    }
 };
 EFSBattleManager.displayKillingInfo = function(target, attacker) {
-    if (attacker==null) { //自然伤害
-        if (target._team==0) { // 我军
-            if (target.core().isKilled()) 
-                Notification.post(target.core().name+"被杀了",EFSBattleManager.E_K_T_COLOR);
-            else
-                Notification.post(target.core().name+"被击昏了",EFSBattleManager.E_B_T_COLOR);
-        }else{   //敌军
-            if (target.core().isKilled()) 
-                Notification.post(target.core().name+"被杀了",EFSBattleManager.T_K_E_COLOR);
-            else
-                Notification.post(target.core().name+"被击昏了",EFSBattleManager.T_B_E_COLOR);
-        };
-    }else{ //被人击杀
-        if (attacker._team == 0) { 
-            if (target._team == 0) { // 我军
-                if (target.core().isKilled())
-                    Notification.post(attacker.core().name+"误杀了"+target.core().name,EFSBattleManager.E_K_T_COLOR);
-                else
-                    Notification.post(attacker.core().name+"误击昏了"+target.core().name,EFSBattleManager.E_B_T_COLOR);
-            }else{ //敌军
-                if (target.core().isKilled())
-                    Notification.post(attacker.core().name+"杀死了"+target.core().name,EFSBattleManager.T_K_E_COLOR);
-                else
-                    Notification.post(attacker.core().name+"击昏了"+target.core().name,EFSBattleManager.T_B_E_COLOR);
-            };
-        }else{
-            if (target._team == 0) { // 我军
-                if (target.core().isKilled())
-                    Notification.post(target.core().name+"被"+attacker.core().name+"杀死了",EFSBattleManager.E_K_T_COLOR);
-                else
-                    Notification.post(target.core().name+"被"+attacker.core().name+"击昏了",EFSBattleManager.E_B_T_COLOR);
-            }else{ //敌军
-                if (target.core().isKilled())
-                    Notification.post(target.core().name+"被"+attacker.core().name+"误杀死了",EFSBattleManager.T_K_E_COLOR);
-                else
-                    Notification.post(target.core().name+"被"+attacker.core().name+"误击昏了",EFSBattleManager.T_B_E_COLOR);
-            };
-        };
-    };
+    var killed = target.core().isKilled();
+    var ally = target._team === 0;
+    var key;
+    if (!attacker) {
+        key = killed ? 'killed' : 'wounded';
+    } else if (attacker._team === target._team) {
+        key = killed ? 'killsAlly' : 'woundsAlly';
+    } else if (ally) {
+        key = killed ? 'killedBy' : 'woundedBy';
+    } else {
+        key = killed ? 'kills' : 'wounds';
+    }
+    var color = ally ? (killed ? this.E_K_T_COLOR : this.E_B_T_COLOR)
+                     : (killed ? this.T_K_E_COLOR : this.T_B_E_COLOR);
+    if (Imported.MBBS_InstantMessage) {
+        Notification.post(MBBS_MV.text(key, target.core().name, attacker ? attacker.core().name : ''), color);
+    }
 };
 
 //=============================================================================
@@ -2583,6 +2730,11 @@ Scene_Map.prototype.updateMain = function() {
     }
 
 };
+// The menu stays closed while the result is on screen, because the same keys close it.
+MBBS_MV.Core.Scene_Map_isMenuEnabled = Scene_Map.prototype.isMenuEnabled;
+Scene_Map.prototype.isMenuEnabled = function() {
+    return !EFSBattleManager.isBattleEnd() && MBBS_MV.Core.Scene_Map_isMenuEnabled.call(this);
+};
 Scene_Map.prototype.update = function() {
     //this.updateDestination();
     this.updateMainMultiply();
@@ -2628,6 +2780,7 @@ Game_Map.prototype.getBattlerObjects = function() {
 };
 Game_Map.prototype.clearBattlerObjects = function() {
     this._EFSBattlersObjects = [];
+    this._missiles = [];
 };
 Game_Map.prototype.battlerXyNt = function(x, y) {
     return this._EFSBattlersObjects.filter(function(game_battler) {
@@ -2690,11 +2843,12 @@ Game_Map.prototype.scanMapBattlers = function() {
         if (event.list()[0].code !== 108) {
             return;
         } 
-        if (event.list()[0].parameters[0] === "EFS_Battler") {
-            for (var i = 1; i <= 3; i++) {
-                if (event.list()[i].code !== 408) {
-                    return;
-                }
+        if (event.list()[0].parameters[0].trim() !== "EFS_Battler") {
+            return;
+        }
+        for (var i = 1; i <= 3; i++) {
+            if (!event.list()[i] || event.list()[i].code !== 408) {
+                return;
             }
         }
         var pattern = /\d+/;
@@ -2746,6 +2900,7 @@ Game_Player.prototype.startEFSBattle = function(instant){
         EFSBattleManager.instantSetup(true, true, true, null);
         if (EFSBattleManager._setupSuccess) {
             EFSBattleManager.startBattle();
+            this.enterInstantBattle();
             console.log("started...");
         }
     }else{
@@ -2762,6 +2917,24 @@ Game_Player.prototype.startEFSBattle = function(instant){
         }
     }
 
+};
+
+// During an instant battle a Game_EFS_Hero stands in for the player on the same map.
+Game_Player.prototype.enterInstantBattle = function() {
+    this._efsWasTransparent = this.isTransparent();
+    this._efsSaveWasEnabled = $gameSystem.isSaveEnabled();
+    $gameSystem.disableSave(); // the armies are not part of a save
+    if ($gameMap.getBattlerObjects().some(function(b) { return b instanceof Game_EFS_Hero; })) {
+        this.setTransparent(true);
+        this.followers().forEach(function(f) { f.setTransparent(true); });
+    }
+};
+Game_Player.prototype.leaveInstantBattle = function() {
+    this.setTransparent(this._efsWasTransparent);
+    if (this._efsSaveWasEnabled) {
+        $gameSystem.enableSave();
+    }
+    this.locate(this._x, this._y);
 };
 
 MBBS_MV.Core.Game_Player_initMembers = Game_Player.prototype.initMembers;

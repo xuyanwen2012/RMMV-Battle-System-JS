@@ -2,7 +2,7 @@
   null,
   {
     "id": 1,
-    "name": "帝国军士",
+    "name": "帝国军士", "nameEn": "Imperial Man-at-Arms",
     "characterName": "E_ManAtArm",
     "isCalvary": false,
     "isArcher":false,
@@ -38,7 +38,7 @@
   },
   {
     "id": 2,
-    "name": "帝国长矛兵",
+    "name": "帝国长矛兵", "nameEn": "Imperial Spearman",
     "characterName": "E_Spearman",
     "isCalvary": false,
     "isArcher":false,
@@ -70,7 +70,7 @@
   },
   {
     "id": 3,
-    "name": "帝国长弓手",
+    "name": "帝国长弓手", "nameEn": "Imperial Longbowman",
     "characterName": "E_Bowman",
     "isCalvary": false,
     "isArcher":true,
@@ -102,7 +102,7 @@
   },
   {
     "id": 4,
-    "name": "帝国骑兵",
+    "name": "帝国骑兵", "nameEn": "Imperial Horseman",
     "characterName": "E_Horseman",
     "isCalvary": true,
     "isArcher":false,
@@ -134,7 +134,7 @@
   },
   {
     "id": 5,
-    "name": "帝国重步兵",
+    "name": "帝国重步兵", "nameEn": "Imperial Heavy Infantry",
     "characterName": "E_HeavyInfantry",
     "isCalvary": false,
     "isArcher":false,
@@ -166,7 +166,7 @@
   },
   {
     "id": 6,
-    "name": "帝国下马骑士",
+    "name": "帝国下马骑士", "nameEn": "Imperial Foot Knight",
     "characterName": "E_FootKnight",
     "isCalvary": false,
     "isArcher":false,
@@ -198,7 +198,7 @@
   },
   {
     "id": 7,
-    "name": "帝国弩兵",
+    "name": "帝国弩兵", "nameEn": "Imperial Crossbowman",
     "characterName": "E_Crossbowman",
     "isCalvary": false,
     "isArcher":true,
@@ -230,7 +230,7 @@
   },
   {
     "id": 8,
-    "name": "帝国骑士",
+    "name": "帝国骑士", "nameEn": "Imperial Knight",
     "characterName": "E_Knight",
     "isCalvary": true,
     "isArcher":false,
@@ -262,7 +262,7 @@
   },
   {
     "id": 9,
-    "name": "帝国剑术大师",
+    "name": "帝国剑术大师", "nameEn": "Imperial Swordmaster",
     "characterName": "E-SwordMaster",
     "isCalvary": false,
     "isArcher":false,
@@ -294,7 +294,7 @@
   },
   {
     "id": 10,
-    "name": "玩家",
+    "name": "玩家", "nameEn": "You",
     "characterName": "test",
     "isCalvary": false,
     "isArcher":false,
@@ -326,7 +326,7 @@
   },
   {
     "id": 11,
-    "name": "雇佣弓箭手",
+    "name": "雇佣弓箭手", "nameEn": "Mercenary Archer",
     "characterName": "M_Archer",
     "isCalvary": false,
     "isArcher":true,
@@ -358,7 +358,7 @@
   },
   {
     "id": 12,
-    "name": "雇佣剑士",
+    "name": "雇佣剑士", "nameEn": "Mercenary Swordsman",
     "characterName": "M_Infantry",
     "isCalvary": false,
     "isArcher":false,
