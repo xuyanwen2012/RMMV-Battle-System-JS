@@ -41,6 +41,10 @@ The battle system is for RPG Maker MV. [rmmz_mbbs_plugins](https://github.com/xu
 
 If you like RPG Maker, see also [vkrgss](https://github.com/xuyanwen2012/vkrgss-rs), which runs games of RPG Maker XP, VX and VX Ace on Linux, macOS and Android.
 
+## License
+
+The author's own plugin code is under the [MIT License](LICENSE), and that file lists what it covers. Plugins by others, the engine, the graphics, the font and the sounds are not included.
+
 ## Credits
 
 `MBBS_InstantMessage` is a port of an RPG Maker XP script by 英顺的马甲, used with permission. `YEP_CoreEngine` is by Yanfly, `InputExtra` by taroxd, `MBS_MapZoom` by Masked, `TDDP_FluidTimestep` by Tor Damian Design and `bgpCore` by Four. The project also contains other plugins, whose authors are named at the top of the files, and graphics and sounds from the RPG Maker runtime packages (©2015 KADOKAWA CORPORATION./YOJI OJIMA).

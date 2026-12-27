@@ -41,6 +41,10 @@
 
 喜欢 RPG Maker 的话，也可以看看 [vkrgss](https://github.com/xuyanwen2012/vkrgss-rs)：在 Linux、macOS 和 Android 上运行 RPG Maker XP、VX 和 VX Ace 的游戏。
 
+## 许可证
+
+作者自己写的插件代码采用 [MIT 许可证](LICENSE)，具体包含哪些文件写在该文件末尾。别人的插件、引擎、图像、字体和声音都不包括在内。
+
 ## 致谢
 
 `MBBS_InstantMessage` 移植自英顺的马甲的 RPG Maker XP 脚本，已获原作者允许。`YEP_CoreEngine` 的作者是 Yanfly，`InputExtra` 是 taroxd，`MBS_MapZoom` 是 Masked，`TDDP_FluidTimestep` 是 Tor Damian Design，`bgpCore` 是 Four。项目里还有别的插件（作者写在文件开头），以及来自 RPG Maker 素材包（©2015 KADOKAWA CORPORATION./YOJI OJIMA）的图像与声音。
