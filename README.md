@@ -8,7 +8,7 @@ Real-time battles between whole armies, on the map, in RPG Maker MV. You fight a
 
 ## Play the demo
 
-**[Play it in your browser](https://xuyanwen2012.github.io/RMMV-Battle-System-JS/)**, on a computer or a phone. Or clone this repository and open `Game.rpgproject` in RPG Maker MV.
+Clone this repository and open `Game.rpgproject` in RPG Maker MV. A version for the browser, on a computer or a phone, can be built with `python3 tools/build_demo.py build/demo`. It is not online yet.
 
 | | Keyboard | Phone |
 | --- | --- | --- |
@@ -43,4 +43,4 @@ If you like RPG Maker, see also [vkrgss](https://github.com/xuyanwen2012/vkrgss-
 
 ## Credits
 
-`MBBS_InstantMessage` is a port of an RPG Maker XP script by 英顺的马甲. The project also contains plugins by other authors, who are named at the top of each file, and graphics and sounds from the RPG Maker runtime packages and other sources. Check their terms before you use them in your own game.
+`MBBS_InstantMessage` is a port of an RPG Maker XP script by 英顺的马甲. `YEP_CoreEngine` is by Yanfly, `InputExtra` by taroxd, `MBS_MapZoom` by Masked, `TDDP_FluidTimestep` by Tor Damian Design and `bgpCore` by Four. The project also contains other plugins, whose authors are named at the top of the files, and graphics and sounds from the RPG Maker runtime packages (©2015 KADOKAWA CORPORATION./YOJI OJIMA) and other sources. Check their terms before you use them in your own game.

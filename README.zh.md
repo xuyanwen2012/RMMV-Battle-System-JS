@@ -8,7 +8,7 @@
 
 ## 试玩
 
-**[在浏览器里直接玩](https://xuyanwen2012.github.io/RMMV-Battle-System-JS/)**，电脑和手机都可以。也可以克隆本仓库，用 RPG Maker MV 打开 `Game.rpgproject`。
+克隆本仓库，用 RPG Maker MV 打开 `Game.rpgproject`。用 `python3 tools/build_demo.py build/demo` 可以生成在电脑和手机浏览器里玩的版本，目前还没有上线。
 
 | | 键盘 | 手机 |
 | --- | --- | --- |
@@ -43,4 +43,4 @@
 
 ## 致谢
 
-`MBBS_InstantMessage` 移植自英顺的马甲的 RPG Maker XP 脚本。项目里还有其他作者的插件（作者写在各文件开头），以及来自 RPG Maker 素材包和其他来源的图像与声音。用到自己的游戏之前，请先确认它们的使用条款。
+`MBBS_InstantMessage` 移植自英顺的马甲的 RPG Maker XP 脚本。`YEP_CoreEngine` 的作者是 Yanfly，`InputExtra` 是 taroxd，`MBS_MapZoom` 是 Masked，`TDDP_FluidTimestep` 是 Tor Damian Design，`bgpCore` 是 Four。项目里还有别的插件（作者写在文件开头），以及来自 RPG Maker 素材包（©2015 KADOKAWA CORPORATION./YOJI OJIMA）和其他来源的图像与声音。用到自己的游戏之前，请先确认它们的使用条款。

@@ -1,5 +1,7 @@
 name: Demo
 
+# Every push is tested. The demo is only published when the workflow is started by hand.
+
 on:
   push:
     branches: [master]
@@ -24,12 +26,12 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/node/node_modules
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         with:
           path: build/demo
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     permissions:

@@ -5,6 +5,7 @@
 
 The demo only uses sounds of the RPG Maker runtime packages. The other sounds and the
 battle music in audio/ stay out, and the data of the copy points to replacements.
+Characters that no data file names, and plugins that are switched off, stay out too.
 """
 import json
 import re
@@ -16,6 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Sounds of the RPG Maker XP runtime package have a number in front: 089-Attack01
 RUNTIME_SOUND = re.compile(r"^\d{3}-")
+# Background sounds of RPG Maker MV itself
+MV_BACKGROUND = re.compile(r"^(City|Darkness|Drips|Night|Quake|River|Sea|Storm\d|Wind)\.")
+
+# Characters that MBBS_MV loads by itself
+DRAWN_BY_PLUGIN = {"Missile_LongArrow", "DROP_LongArrow", "DROP_Blood"}
 
 SOLDIER_SOUNDS = [  # first match on the original name wins
     (r"shield|clash|metal", ["097-Attack09", "098-Attack10"]),
@@ -64,6 +70,24 @@ def replace_sounds(folder):
         path.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
 
 
+def remove_unused(folder):
+    for path in (folder / "audio/bgs").iterdir():
+        if not (RUNTIME_SOUND.match(path.name) or MV_BACKGROUND.match(path.name)):
+            path.unlink()
+
+    source = (folder / "js/plugins.js").read_text("utf-8")
+    plugins = json.loads(source[source.index("["):source.rindex("]") + 1])
+    enabled = {plugin["name"] for plugin in plugins if plugin["status"]}
+    for path in (folder / "js/plugins").glob("*.js"):
+        if path.stem not in enabled:
+            path.unlink()
+
+    text = "".join(p.read_text("utf-8") for p in (folder / "data").glob("*.json"))
+    for path in (folder / "img/characters").glob("*.png"):
+        if path.stem not in DRAWN_BY_PLUGIN and f'"{path.stem}"' not in text:
+            path.unlink()
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -82,6 +106,7 @@ def main():
         if RUNTIME_SOUND.match(source.name):
             shutil.copy2(source, target / "audio/se")
     replace_sounds(target)
+    remove_unused(target)
 
 
 if __name__ == "__main__":
