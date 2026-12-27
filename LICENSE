@@ -27,8 +27,10 @@ What the licence covers
 The licence above covers only these files:
 
 - js/plugins/MBBS_MV.js
+- js/plugins/MBBS_BattlerHPBar.js
 - js/plugins/MBBS_ChangeMapTileSize.js
 - js/plugins/MBBS_DamagePopUp.js
+- js/plugins/MBBS_ElasticallyScroll.js
 - js/plugins/MBBS_SkipTitle.js
 - js/plugins/MBBS_TouchControls.js
 - js/plugins/Game_CoreSystem.js
