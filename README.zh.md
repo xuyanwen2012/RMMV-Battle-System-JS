@@ -43,4 +43,8 @@
 
 ## 致谢
 
-`MBBS_InstantMessage` 移植自英顺的马甲的 RPG Maker XP 脚本。`YEP_CoreEngine` 的作者是 Yanfly，`InputExtra` 是 taroxd，`MBS_MapZoom` 是 Masked，`TDDP_FluidTimestep` 是 Tor Damian Design，`bgpCore` 是 Four。项目里还有别的插件（作者写在文件开头），以及来自 RPG Maker 素材包（©2015 KADOKAWA CORPORATION./YOJI OJIMA）和其他来源的图像与声音。用到自己的游戏之前，请先确认它们的使用条款。
+`MBBS_InstantMessage` 移植自英顺的马甲的 RPG Maker XP 脚本。`YEP_CoreEngine` 的作者是 Yanfly，`InputExtra` 是 taroxd，`MBS_MapZoom` 是 Masked，`TDDP_FluidTimestep` 是 Tor Damian Design，`bgpCore` 是 Four。项目里还有别的插件（作者写在文件开头），以及来自 RPG Maker 素材包（©2015 KADOKAWA CORPORATION./YOJI OJIMA）的图像与声音。
+
+战场上的士兵、箭、血迹、树和建筑由本系统作者绘制。`audio/` 里有一部分音乐和音效来自当年 Mod 社区常用的其他来源，不是作者的作品，这里不对它们授予任何许可，网页试玩也不包含它们。
+
+把别人的插件、图像或声音用到自己的游戏之前，请先确认它们的使用条款。

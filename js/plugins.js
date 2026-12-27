@@ -14,7 +14,8 @@ var $plugins =
 {"name":"MBBS_ChangeMapTileSize","status":true,"description":"v1.0 MBBS 辅助插件：自定义图块大小\r\n使用前请复制一份MV原版默认的原大小的图块文件 (img/tilesets)，将新的文件夹改名比如tilesetsXXX，这里用来存储修改大小后的图块素材。","parameters":{"tileSize":"32","tilesetsFolder":"img/tilesets32/","parallaxesFolder":"img/parallaxes/"}},
 {"name":"MBS_MapZoom","status":true,"description":"Makes it possible to zoom in and out the game map\n\n<MBS MapZoom>","parameters":{"Reset on map change":"true"}},
 {"name":"TDDP_FluidTimestep","status":true,"description":"1.0.2 Fixes MV's framerate dependent timestepping. Makes the gamespeed the same regardless of framerate.","parameters":{}},
-{"name":"Yami_SkipTitle","status":true,"description":"Skip the title scene for testing purpose.","parameters":{}},
+{"name":"MBBS_SkipTitle","status":true,"description":"v1.0 Starts a new game at once instead of showing the title.","parameters":{}},
+{"name":"Yami_SkipTitle","status":false,"description":"Skip the title scene for testing purpose.","parameters":{}},
 {"name":"MrTS_EventNames","status":false,"description":"Allows events to show their names above them.","parameters":{"Default Range":"5","Font Size":"24","Fade":"True","Fade Timer":"30"}},
 {"name":"InputExtra","status":true,"description":"Extend Input with the full keyboard.","parameters":{}},
 {"name":"MBBS_TouchControls","status":true,"description":"v1.0 On-screen buttons for phones and tablets. 触屏按键","parameters":{"Show":"auto","Opacity":"0.55","Always Use OGG":"true"}}

@@ -20,6 +20,9 @@ RUNTIME_SOUND = re.compile(r"^\d{3}-")
 # Background sounds of RPG Maker MV itself
 MV_BACKGROUND = re.compile(r"^(City|Darkness|Drips|Night|Quake|River|Sea|Storm\d|Wind)\.")
 
+# The demo does not zoom, and this plugin states no terms of use.
+NOT_IN_DEMO = {"MBS_MapZoom"}
+
 # Characters that MBBS_MV loads by itself
 DRAWN_BY_PLUGIN = {"Missile_LongArrow", "DROP_LongArrow", "DROP_Blood"}
 
@@ -77,7 +80,11 @@ def remove_unused(folder):
 
     source = (folder / "js/plugins.js").read_text("utf-8")
     plugins = json.loads(source[source.index("["):source.rindex("]") + 1])
-    enabled = {plugin["name"] for plugin in plugins if plugin["status"]}
+    for plugin in plugins:
+        plugin["status"] = plugin["status"] and plugin["name"] not in NOT_IN_DEMO
+    plugins = [plugin for plugin in plugins if plugin["status"]]
+    (folder / "js/plugins.js").write_text("var $plugins = " + json.dumps(plugins, ensure_ascii=False) + ";\n", "utf-8")
+    enabled = {plugin["name"] for plugin in plugins}
     for path in (folder / "js/plugins").glob("*.js"):
         if path.stem not in enabled:
             path.unlink()
