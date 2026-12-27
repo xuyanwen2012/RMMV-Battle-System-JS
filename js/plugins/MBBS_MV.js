@@ -241,6 +241,10 @@ MBBS_MV.Core.DataManager_createGameObjects = DataManager.createGameObjects;
 DataManager.createGameObjects = function() {
     MBBS_MV.Core.DataManager_createGameObjects.call(this);
     $gameEFSPlayer = null;
+    // the player can leave a battle through the menu and start or load another game
+    EFSBattleManager.initMembers();
+    EFSBattleManager._isInstantBattle = false;
+    EFSBattleManager._phase = null;
 };
 
 //=============================================================================
@@ -905,7 +909,7 @@ Game_EFS_Battler.prototype.calculateShieldReduce = function(d) {
     };
 };
 Game_EFS_Battler.prototype.dealDamage = function(target) {
-    var critical = Math.randomInt(100)<this._criticalHit;
+    var critical = Math.randomInt(100)<this.core()._criticalHit;
     var d = target.direction();
     var damageReduce = 1;
     var shieldReduce = 0;
@@ -942,15 +946,17 @@ Game_EFS_Battler.prototype.dealMissileDamage = function(target, missile) {
     var shieldReduce = 0;
     if (target.isDefending()) {
         target.playSe(target,EFSBattleManager.SE_BLOCK);
-        shieldReduce = target.calculateShieldReduce(this.direction());
+        shieldReduce = target.calculateShieldReduce(d);
     }
-    if (Math.randomInt(100)<this._criticalHit) 
+    if (Math.randomInt(100)<this.core()._criticalHit) 
         damageReduce = 1;
     else{
         damageReduce = target.calculateDamageReduce(d);
     }
     target.core().receiveDamagePiercing(Math.floor(this.core().sPiercingAtk*damageReduce));
     target.core().receiveDamage(Math.floor(this.core().sBaseAtk*damageReduce),shieldReduce);
+    // no number is shown for an arrow, and it must not count towards the next one
+    target.core().clearDisplayDamage();
 };
 
 
@@ -1297,26 +1303,7 @@ Game_EFS_Hero.prototype.actionByInput = function() {
     }
     if (!this.isJumping()) {
         if (InputExtra.isTriggered(65)) {
-            // this.cancelAction();
-            // this.resetAnimation();
-            var lastDirectionFix = this.isDirectionFixed();
-            this.setDirectionFix(true);    
-            var d = this.direction();
-            switch(d){
-                case 2:
-                    this.jump(0,2);
-                    break;
-                case 4:
-                    this.jump(-2,0);
-                    break;
-                case 6:
-                    this.jump(2,0);
-                    break;
-                case 8:
-                    this.jump(0,-2);
-            }
-            this.setDirectionFix(lastDirectionFix);
-            
+            this.jumpAway();
         }
     }
     if (MBBS_MV.Param.debugKeys && Input.isTriggered("pageup")) {
@@ -1324,6 +1311,27 @@ Game_EFS_Hero.prototype.actionByInput = function() {
 
     }
 
+};
+// Two tiles ahead. If nobody could stand there, one tile, or a jump on the spot.
+Game_EFS_Hero.prototype.jumpAway = function() {
+    var d = this.direction();
+    var dx = d === 6 ? 1 : d === 4 ? -1 : 0;
+    var dy = d === 2 ? 1 : d === 8 ? -1 : 0;
+    var distance = 2;
+    while (distance > 0 && !this.canLandAt(this.x + dx * distance, this.y + dy * distance)) {
+        distance--;
+    }
+    var lastDirectionFix = this.isDirectionFixed();
+    this.setDirectionFix(true);
+    this.jump(dx * distance, dy * distance);
+    this.setDirectionFix(lastDirectionFix);
+};
+Game_EFS_Hero.prototype.canLandAt = function(x, y) {
+    x = $gameMap.roundX(x);
+    y = $gameMap.roundY(y);
+    return $gameMap.isValid(x, y) && [2, 4, 6, 8].some(function(d) {
+        return $gameMap.isPassable(x, y, d);
+    });
 };
 Game_EFS_Hero.prototype.playPlayerAttackAnimation = function() {
      var shifter = 0;
@@ -1400,7 +1408,7 @@ Game_EFS_Hero.prototype.findTargesThenDamage = function() {
 
 };
 Game_EFS_Hero.prototype.dealDamage = function(target) {
-    var critical = Math.randomInt(100)<this._criticalHit;
+    var critical = Math.randomInt(100)<this.core()._criticalHit;
     var d = target.direction();
     var damageReduce;
     var shieldReduce = 0;
@@ -2891,11 +2899,6 @@ Game_Map.prototype.updateMissiles = function() {
 
 Game_Player.prototype.startEFSBattle = function(instant){
     
-    //attackers, defenders, canEscape, canLose, callBackEvent
-    var teamOne = $gameParty.allMembers()[0].getCommandUnits();
-    var teamTwo = $gameParty.allMembers()[1].getCommandUnits();
-    var teamThree = $gameParty.allMembers()[2].getCommandUnits();
-
     if (instant) {
         EFSBattleManager.instantSetup(true, true, true, null);
         if (EFSBattleManager._setupSuccess) {
@@ -2904,10 +2907,11 @@ Game_Player.prototype.startEFSBattle = function(instant){
             console.log("started...");
         }
     }else{
-        var armies = [];
-        armies.push(teamOne);
-        armies.push(teamTwo);
-        //armies.push(teamThree);
+        // the first two party members lead the armies
+        var armies = $gameParty.allMembers().slice(0, 2).map(function(actor) {
+            return actor.getCommandUnits();
+        });
+        //attackers and defenders, canEscape, canLose, callBackEvent
         EFSBattleManager.setup(armies, true, true, null);
         if (EFSBattleManager._setupSuccess) {
             this.saveOldMapDataEFS();
@@ -3168,8 +3172,8 @@ Game_Missile.prototype.calculateHitChance = function(target) {
     var sy = Math.abs(target._realY - this._goalY);
 
     if (sx + sy >= 1.75) return false;
-    if (target.direction() != this.direction &&
-    10 - target.direction() != this.direction &&
+    if (target.direction() != this.direction() &&
+    10 - target.direction() != this.direction() &&
       target.isMoving()) 
         this._accuracy /= 2;
    

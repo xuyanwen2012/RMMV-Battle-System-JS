@@ -27,3 +27,9 @@
 - An event whose first comment was something else could stop the start of a battle with an error.
 - An error when two captains stood on the same tile.
 - Two sounds of the reinforcement animation did not exist.
+- The hero could jump off the map or into a wall and be stuck there.
+- Leaving a battle through the menu and starting or loading a game went on with the old battle, and the player could not move.
+- `StartInstantEFSBattle` failed with an error when the party had fewer than three members.
+- `criticalHit` had no effect.
+- Every moving soldier halved the accuracy of an arrow. Now one that moves along its path does not.
+- The damage of arrows was added to the next number shown, and a shield was checked against the archer's direction instead of the arrow's.
