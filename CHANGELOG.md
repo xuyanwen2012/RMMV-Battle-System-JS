@@ -9,7 +9,7 @@
 - Plugin commands `EndEFSBattle`, `AddEFSSoldier` and `SetEFSFormation`. `StartEFSBattle` and `StartInstantEFSBattle` work besides the old misspelled names.
 - English battle messages and soldier names ([#3](https://github.com/xuyanwen2012/RMMV-Battle-System-JS/issues/3)). The language follows the player's system or the parameter `Language`.
 - `MBBS_TouchControls`: buttons for phones and tablets, several at once ([#1](https://github.com/xuyanwen2012/RMMV-Battle-System-JS/issues/1)).
-- A demo for the browser (built from the project, not published yet), a guide in English and Chinese, and tests that play the demo.
+- A demo for the browser (built from the project), a guide in English and Chinese, and tests that play the demo.
 
 ### Changed
 

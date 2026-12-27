@@ -8,7 +8,7 @@ Real-time battles between whole armies, on the map, in RPG Maker MV. You fight a
 
 ## Play the demo
 
-Clone this repository and open `Game.rpgproject` in RPG Maker MV. A version for the browser, on a computer or a phone, can be built with `python3 tools/build_demo.py build/demo`. It is not online yet.
+**[Play it in your browser](https://xuyanwen2012.github.io/RMMV-Battle-System-JS/)**, on a computer or a phone. Or clone this repository and open `Game.rpgproject` in RPG Maker MV.
 
 | | Keyboard | Phone |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ If you like RPG Maker, see also [vkrgss](https://github.com/xuyanwen2012/vkrgss-
 
 ## Credits
 
-`MBBS_InstantMessage` is a port of an RPG Maker XP script by 英顺的马甲. `YEP_CoreEngine` is by Yanfly, `InputExtra` by taroxd, `MBS_MapZoom` by Masked, `TDDP_FluidTimestep` by Tor Damian Design and `bgpCore` by Four. The project also contains other plugins, whose authors are named at the top of the files, and graphics and sounds from the RPG Maker runtime packages (©2015 KADOKAWA CORPORATION./YOJI OJIMA).
+`MBBS_InstantMessage` is a port of an RPG Maker XP script by 英顺的马甲, used with permission. `YEP_CoreEngine` is by Yanfly, `InputExtra` by taroxd, `MBS_MapZoom` by Masked, `TDDP_FluidTimestep` by Tor Damian Design and `bgpCore` by Four. The project also contains other plugins, whose authors are named at the top of the files, and graphics and sounds from the RPG Maker runtime packages (©2015 KADOKAWA CORPORATION./YOJI OJIMA).
 
 The soldiers, arrows, blood, trees and buildings of the battlefield were drawn by the author of the battle system. Some music and sound effects in `audio/` come from other sources that were common in the modding community. They are not the author's work, no licence for them is given here, and the web demo leaves them out.
 
