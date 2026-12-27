@@ -148,6 +148,90 @@ const tests = {
             await page.context().close();
         }
     },
+    async 'the hero cannot jump out of the map or into a wall'(browser) {
+        const page = await open(browser, 'en');
+        await startBattle(page);
+        const stuck = await page.evaluate(() => {
+            const h = $gameMap.getBattlerObjects().find(b => b instanceof Game_EFS_Hero);
+            const open = (x, y) => $gameMap.isValid(x, y) &&
+                [2, 4, 6, 8].some(d => $gameMap.isPassable(x, y, d));
+            const bad = [];
+            let blocked = 0;
+            for (let x = 0; x < $gameMap.width(); x++) {
+                for (let y = 0; y < $gameMap.height(); y++) {
+                    if (!open(x, y)) continue;
+                    for (const d of [2, 4, 6, 8]) {
+                        h.locate(x, y);
+                        h.setDirection(d);
+                        h.jumpAway();
+                        if (h.x === x && h.y === y) blocked++;
+                        if (!open(h.x, h.y)) bad.push([x, y, d]);
+                    }
+                }
+            }
+            return { bad: bad.length, blocked };
+        });
+        assert.strictEqual(stuck.bad, 0);
+        assert(stuck.blocked > 0, 'the map has no edge or wall to test with');
+        return page;
+    },
+    async 'a new game does not go on with the battle of the last one'(browser) {
+        const page = await open(browser, 'en');
+        await startBattle(page);
+        await page.evaluate(() => { DataManager.setupNewGame(); SceneManager.goto(Scene_Map); });
+        await page.waitForFunction(() => SceneManager._scene instanceof Scene_Map && SceneManager._scene.isActive());
+        assert.deepStrictEqual(await page.evaluate(() =>
+            [EFSBattleManager.inEFSBattle(), EFSBattleManager.isInstantBattle(), EFSBattleManager.isInMain()]),
+            [false, false, false]);
+        return page;
+    },
+    async 'a party of one can start a battle'(browser) {
+        const page = await open(browser, 'en');
+        await page.evaluate(() => { $gameParty._actors = [1]; });
+        await startBattle(page);
+        return page;
+    },
+    async 'critical hits, arrows and damage numbers follow the data'(browser) {
+        const page = await open(browser, 'en');
+        await startBattle(page);
+        const seen = await page.evaluate(() => {
+            const all = $gameMap.getBattlerObjects();
+            const hero = all.find(b => b instanceof Game_EFS_Hero);
+            const enemy = all.find(b => b._team === 1);
+            const randomInt = Math.randomInt;
+            enemy.core()._hp = enemy.core()._hpMax = 1e6;
+            // a critical hit is one below `criticalHit`
+            Math.randomInt = () => 0;
+            hero.core()._criticalHit = 1;
+            hero.dealDamage(enemy);
+            const critical = enemy.getDamageCritical();
+            // an arrow must not add to the number of the next hit
+            const before = enemy.core()._hp;
+            const archer = all.find(b => b._isArcher);
+            archer.dealMissileDamage(enemy, new Game_Missile(archer, enemy.x, enemy.y, 80, enemy));
+            const afterArrow = enemy.core()._hp;
+            hero.dealDamage(enemy);
+            const shown = enemy.getDamageValue();
+            const taken = afterArrow - enemy.core()._hp;
+            // walking straight at the arrow or away from it does not make it miss
+            enemy.isMoving = () => true;
+            const accuracy = d => {
+                const a = new Game_Missile(hero, enemy._realX, enemy._realY, 80, enemy);
+                a._direction = 4;
+                enemy._direction = d;
+                a.calculateHitChance(enemy);
+                return a._accuracy;
+            };
+            const result = { critical, arrowHurts: afterArrow < before, shown: shown === taken,
+                accuracy: [accuracy(4), accuracy(6), accuracy(2)] };
+            delete enemy.isMoving;
+            Math.randomInt = randomInt;
+            return result;
+        });
+        assert.deepStrictEqual(seen,
+            { critical: true, arrowHurts: true, shown: true, accuracy: [80, 80, 40] });
+        return page;
+    },
     async 'a phone plays with the touch buttons'(browser) {
         const page = await open(browser, 'en', devices['Pixel 7 landscape']);
         await startBattle(page);
