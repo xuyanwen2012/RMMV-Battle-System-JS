@@ -32,11 +32,23 @@ async function open(browser, lang, options = {}) {
     return page;
 }
 
+// Waits for game frames instead of time: a slow machine can draw fewer than ten a second.
+const frames = async (page, count) => {
+    const start = await page.evaluate(() => Graphics.frameCount);
+    await page.waitForFunction(end => Graphics.frameCount >= end, start + count);
+};
+const press = async (page, key) => {
+    await page.keyboard.down(key);
+    await frames(page, 4);
+    await page.keyboard.up(key);
+    await frames(page, 4);
+};
+
 const startBattle = async page => {
     await page.waitForTimeout(500);
     // the message may need one press to finish drawing and one to close
     for (let i = 0; i < 10 && !await page.evaluate(() => EFSBattleManager.isInMain()); i++) {
-        await page.keyboard.press('z', { delay: 60 });
+        await press(page, 'z');
         await page.waitForTimeout(300);
     }
     assert(await page.evaluate(() => EFSBattleManager.isInMain()), 'the battle did not start');
@@ -61,14 +73,14 @@ const tests = {
         await startBattle(page);
         assert(await page.evaluate(() => $gamePlayer.isTransparent() && !$gameSystem.isSaveEnabled()));
         await page.keyboard.down('ArrowRight');
-        await page.waitForTimeout(800);
+        await page.waitForFunction(() => $gameMap.getBattlerObjects()
+            .find(b => b instanceof Game_EFS_Hero).x > 45, null, { timeout: 10000 });
         await page.keyboard.up('ArrowRight');
         await page.waitForTimeout(500);
         const hero = await page.evaluate(() => {
             const h = $gameMap.getBattlerObjects().find(b => b instanceof Game_EFS_Hero);
             return [h.x, h.y];
         });
-        assert(hero[0] > 45, 'the hero did not move');
         await page.evaluate(() => $gameVariables.setValue(1, 9));
         await wipeOut(page, 1);
         await page.waitForTimeout(600);
@@ -85,7 +97,7 @@ const tests = {
         // "Again" reloads the map and starts over
         await page.waitForTimeout(500);
         for (let i = 0; i < 6 && await page.evaluate(() => $gameMessage.isChoice()); i++) {
-            await page.keyboard.press('z', { delay: 60 });
+            await press(page, 'z');
             await page.waitForTimeout(400);
         }
         await page.waitForFunction(() => $gameMessage.isBusy() && !$gameMessage.isChoice());
@@ -100,7 +112,7 @@ const tests = {
         await page.waitForTimeout(7000);
         assert(await page.evaluate(() => EFSBattleManager.isBattleEnd()), 'it did not wait for a key');
         if (shots) await page.screenshot({ path: path.join(shots, 'defeat-zh.png') });
-        await page.keyboard.press('x', { delay: 60 });
+        await press(page, 'x');
         await page.waitForFunction(() => SceneManager._scene instanceof Scene_Gameover);
         return page;
     },
@@ -165,19 +177,22 @@ const tests = {
 (async () => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-    const results = await Promise.all(Object.entries(tests).map(async ([name, test]) => {
+    const results = [];
+    // One at a time: the pages draw in software and would slow each other down.
+    for (const [name, test] of Object.entries(tests)) {
         try {
             const page = await test(browser);
             if (page) {
                 assert.deepStrictEqual(page.errors, []);
             }
+            await page?.context().close();
             console.log('ok   ' + name);
-            return true;
+            results.push(true);
         } catch (error) {
             console.log('FAIL ' + name + '\n' + error.stack);
-            return false;
+            results.push(false);
         }
-    }));
+    }
     await browser.close();
     server.close();
     process.exit(results.every(Boolean) ? 0 : 1);
