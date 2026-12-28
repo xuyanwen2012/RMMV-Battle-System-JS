@@ -102,7 +102,7 @@ def main():
     if target.exists():
         sys.exit(f"{target} already exists")
     target.mkdir(parents=True)
-    for name in ["index.html", "data", "fonts", "icon", "img", "js", "audio/bgs", "audio/me"]:
+    for name in ["index.html", "LICENSE", "THIRD-PARTY.md", "data", "fonts", "icon", "img", "js", "audio/bgs", "audio/me"]:
         source = ROOT / name
         if source.is_dir():
             shutil.copytree(source, target / name)

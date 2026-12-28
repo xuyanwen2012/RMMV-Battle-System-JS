@@ -43,7 +43,7 @@ If you like RPG Maker, see also [vkrgss](https://github.com/xuyanwen2012/vkrgss-
 
 ## License
 
-The author's own plugin code is under the [MIT License](LICENSE), and that file lists what it covers. Plugins by others, the engine, the graphics, the font and the sounds are not included.
+The author's own plugin code is under the [MIT License](LICENSE). [THIRD-PARTY.md](THIRD-PARTY.md) lists the files it covers. Plugins by others, the engine, the graphics, the font and the sounds are not included.
 
 ## Credits
 
